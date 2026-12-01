@@ -1,4 +1,4 @@
-name: Qualification
+name: PR Checks
 run-name: Qualification (${{ inputs.profile || 'full' }})
 
 on:
@@ -30,7 +30,7 @@ permissions:
 concurrency:
   # Supersede old PR runs, including scope selection.
   group: >-
-    qualification-${{ github.workflow }}-${{
+    qualification-${{ github.workflow == 'PR Checks' && 'Qualification' || github.workflow }}-${{
       inputs.source_sha && format('{0}-{1}', inputs.source_sha, github.run_id)
       || github.event_name == 'pull_request' && github.ref
       || github.run_id }}-${{ inputs.profile || 'full' }}
@@ -137,7 +137,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    name: Correctness / Package and browser
+    name: ${{ github.event_name == 'pull_request' && 'PR Checks' || 'Full' }}
     runs-on: [self-hosted, Linux, X64, nextide-ci-docker]
     timeout-minutes: 30
     outputs:
