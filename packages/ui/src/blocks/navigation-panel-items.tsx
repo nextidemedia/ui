@@ -194,7 +194,7 @@ function NavigationChildren({ item, state }: BranchProps) {
               aria-current={childActive ? "page" : undefined}
               {...itemPress.props(child)}
               onClick={(event) => {
-                itemPress.commit()
+                itemPress.commit(child)
                 measureOutline(event.currentTarget)
                 onSelectItem(child)
               }}
@@ -392,7 +392,7 @@ function NavigationItemButton({ item, state }: BranchProps) {
       }
       {...itemPress.props(selected)}
       onClick={(event) => {
-        itemPress.commit()
+        itemPress.commit(selected)
         measureOutline(event.currentTarget)
         onSelectItem(selected)
       }}
