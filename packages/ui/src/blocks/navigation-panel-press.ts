@@ -7,6 +7,7 @@ import type {
 
 type Press = {
   itemId?: string
+  element?: Element
   pointerId?: number
   release?: () => void
   down: boolean
@@ -16,8 +17,8 @@ type Press = {
  * Reports a press on an item before its click lands, so a consumer can start
  * work early. The intent is released when the press ends without selecting
  * its item: a cancelled touch (such as a scroll), a pointer dragged off while
- * still down, the next press, or unmount. A click on the pressed item keeps
- * it, because the selection follows.
+ * still down, removal of the pressed item, the next press, or unmount. A click
+ * on the pressed item keeps it, because the selection follows.
  */
 function useNavigationItemPress(onItemIntent?: NavigationPanelItemIntent) {
   const press = React.useRef<Press>({ down: false })
@@ -27,6 +28,11 @@ function useNavigationItemPress(onItemIntent?: NavigationPanelItemIntent) {
     release?.()
   }, [])
   React.useEffect(() => end, [end])
+  // A pressed item can disappear without a click, for example when its branch
+  // collapses; its intent ends with it.
+  React.useEffect(() => {
+    if (press.current.element?.isConnected === false) end()
+  })
 
   const props = React.useCallback(
     (item: NavigationPanelItem) =>
@@ -37,6 +43,7 @@ function useNavigationItemPress(onItemIntent?: NavigationPanelItemIntent) {
               end()
               press.current = {
                 itemId: item.id,
+                element: event.currentTarget,
                 pointerId: event.pointerId,
                 release: onItemIntent(item) ?? undefined,
                 down: true,

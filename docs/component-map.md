@@ -156,8 +156,8 @@ can also render the active item as a rail, outline, or dot.
 `NavigationPanel.onItemIntent` reports a mouse, pen or touch press on an item
 before its click, so a product can start loading the destination early. It may
 return a release function, which the panel calls when the press ends without a
-selection (a cancelled touch or scroll, a pointer dragged off the item, the next
-press, or unmount). Keyboard selection calls only `onSelectItem`.
+selection (a cancelled touch or scroll, a pointer dragged off the item, the
+pressed item being removed, the next press, or unmount). Keyboard selection calls only `onSelectItem`.
 
 `blocks/navigation-panel` includes section-aware search through the shared
 autocomplete surface. The Search field is the input itself; focusing it or
