@@ -39,13 +39,14 @@ function useNavigationItemPress(onItemIntent?: NavigationPanelItemIntent) {
   const props = React.useCallback(
     (item: NavigationPanelItem) => ({
       onPointerDown(event: React.PointerEvent) {
-        if (event.button !== 0 || !onItemIntent) return
+        if (event.button !== 0) return
         end()
+        if (!onItemIntent) return
         press.current = {
           itemId: item.id,
           element: event.currentTarget,
           pointerId: event.pointerId,
-          release: onItemIntent(item) ?? undefined,
+          release: onItemIntent(item, event.pointerType) ?? undefined,
           down: true,
         }
       },

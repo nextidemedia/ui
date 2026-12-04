@@ -41,7 +41,9 @@ type NavigationPanelSearchItem = NavigationPanelItem & {
 }
 
 type NavigationPanelItemIntent = (
-  item: NavigationPanelItem
+  item: NavigationPanelItem,
+  /** The pressing `PointerEvent.pointerType`: "mouse", "pen" or "touch". */
+  pointerType: string
 ) => (() => void) | void
 
 type NavigationPanelUserMenu = Omit<

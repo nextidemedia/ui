@@ -153,8 +153,8 @@ uses a 16-pixel inset and section gap. Compact uses 12 pixels; Ops uses a
 Product bodies keep their own task-appropriate gutters.
 `NavigationPanel.selectionStyle` defaults to a slowly animated soft fill and
 can also render the active item as a rail, outline, or dot.
-`NavigationPanel.onItemIntent` reports a mouse, pen or touch press on an item
-before its click, so a product can start loading the destination early. It may
+`NavigationPanel.onItemIntent` reports a mouse, pen or touch press on an item,
+with its pointer type, before its click, so a product can start loading the destination early. It may
 return a release function, which the panel calls when the press ends without a
 selection (a cancelled touch or scroll, a pointer dragged off the item, the
 pressed item being removed, the next press, or unmount). Keyboard selection calls only `onSelectItem`.
