@@ -34,46 +34,48 @@ function useNavigationItemPress(onItemIntent?: NavigationPanelItemIntent) {
     if (press.current.element?.isConnected === false) end()
   })
 
+  // The lifecycle handlers stay attached so a press started while intents were
+  // enabled still ends if the consumer drops the callback mid-press.
   const props = React.useCallback(
-    (item: NavigationPanelItem) =>
-      onItemIntent
-        ? {
-            onPointerDown(event: React.PointerEvent) {
-              if (event.button !== 0) return
-              end()
-              press.current = {
-                itemId: item.id,
-                element: event.currentTarget,
-                pointerId: event.pointerId,
-                release: onItemIntent(item) ?? undefined,
-                down: true,
-              }
-            },
-            // Touch fires its leave after the finger lifts and before the click,
-            // so only a leave while the pointer is still down ends the press.
-            onPointerUp(event: React.PointerEvent) {
-              if (event.pointerId === press.current.pointerId)
-                press.current.down = false
-            },
-            onPointerLeave(event: React.PointerEvent) {
-              if (
-                event.pointerId === press.current.pointerId &&
-                press.current.down
-              )
-                end()
-            },
-            onPointerCancel(event: React.PointerEvent) {
-              if (event.pointerId === press.current.pointerId) end()
-            },
-          }
-        : undefined,
+    (item: NavigationPanelItem) => ({
+      onPointerDown(event: React.PointerEvent) {
+        if (event.button !== 0 || !onItemIntent) return
+        end()
+        press.current = {
+          itemId: item.id,
+          element: event.currentTarget,
+          pointerId: event.pointerId,
+          release: onItemIntent(item) ?? undefined,
+          down: true,
+        }
+      },
+      // Touch fires its leave after the finger lifts and before the click,
+      // so only a leave while the pointer is still down ends the press.
+      onPointerUp(event: React.PointerEvent) {
+        if (event.pointerId === press.current.pointerId)
+          press.current.down = false
+      },
+      onPointerLeave(event: React.PointerEvent) {
+        if (event.pointerId === press.current.pointerId && press.current.down)
+          end()
+      },
+      onPointerCancel(event: React.PointerEvent) {
+        if (event.pointerId === press.current.pointerId) end()
+      },
+    }),
     [end, onItemIntent]
   )
-  // Selecting the pressed item hands its intent to the selection; selecting
-  // another item leaves the pending press to end on its own.
-  const commit = React.useCallback((item: NavigationPanelItem) => {
-    if (press.current.itemId === item.id) press.current = { down: false }
-  }, [])
+  // A click on the pressed item hands its intent to the selection, unless the
+  // item now selects a different destination than the one pressed. A click on
+  // another item, such as from the keyboard, leaves the press to end on its own.
+  const commit = React.useCallback(
+    (element: Element, item: NavigationPanelItem) => {
+      if (press.current.element !== element) return
+      if (press.current.itemId === item.id) press.current = { down: false }
+      else end()
+    },
+    [end]
+  )
 
   return { props, commit }
 }
