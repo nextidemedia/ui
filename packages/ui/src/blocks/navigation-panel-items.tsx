@@ -5,6 +5,7 @@ import { StatusBadge } from "@nextide/ui/components/status-badge"
 import { cn } from "@nextide/ui/lib/utils"
 
 import type { useNavigationMotion } from "./navigation-panel-motion.js"
+import type { NavigationItemPress } from "./navigation-panel-press.js"
 import type {
   NavigationPanelItem,
   NavigationPanelNavProps,
@@ -56,7 +57,7 @@ type NavigationRenderState = NavigationPanelNavProps &
   Pick<
     ReturnType<typeof useNavigationMotion>,
     "setItemRef" | "measureOutline" | "compact"
-  >
+  > & { itemPress: NavigationItemPress }
 function NavigationSection({
   section,
   state,
@@ -151,6 +152,7 @@ function NavigationChildren({ item, state }: BranchProps) {
     onSelectItem,
     setItemRef,
     measureOutline,
+    itemPress,
   } = state
   const hasChildren = Boolean(item.children?.length)
   return hasChildren && item.expanded ? (
@@ -190,7 +192,9 @@ function NavigationChildren({ item, state }: BranchProps) {
                   : "text-muted-foreground hover:bg-nextide-panel-strong/70 hover:text-foreground"
               )}
               aria-current={childActive ? "page" : undefined}
+              {...itemPress.props(child)}
               onClick={(event) => {
+                itemPress.commit()
                 measureOutline(event.currentTarget)
                 onSelectItem(child)
               }}
@@ -363,11 +367,13 @@ function NavigationItemButton({ item, state }: BranchProps) {
     onSelectItem,
     setItemRef,
     measureOutline,
+    itemPress,
   } = state
   const active = item.id === activeItemId
   const activeChild = item.children?.find((child) => child.id === activeItemId)
   const branchActive = Boolean(activeChild)
   const compactChildActive = branchActive && (collapsed || drawerCollapsed)
+  const selected = compactChildActive && activeChild ? activeChild : item
   return (
     <button
       type="button"
@@ -384,9 +390,11 @@ function NavigationItemButton({ item, state }: BranchProps) {
               .join(" ")
           : undefined
       }
+      {...itemPress.props(selected)}
       onClick={(event) => {
+        itemPress.commit()
         measureOutline(event.currentTarget)
-        onSelectItem(compactChildActive && activeChild ? activeChild : item)
+        onSelectItem(selected)
       }}
     >
       <NavigationItemContent

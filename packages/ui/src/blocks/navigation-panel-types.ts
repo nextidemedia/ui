@@ -40,6 +40,10 @@ type NavigationPanelSearchItem = NavigationPanelItem & {
   actionFor?: NavigationPanelItem
 }
 
+type NavigationPanelItemIntent = (
+  item: NavigationPanelItem
+) => (() => void) | void
+
 type NavigationPanelUserMenu = Omit<
   NavigationUserMenuProps,
   "collapsed" | "drawerCollapsed"
@@ -64,6 +68,13 @@ type NavigationPanelProps = React.ComponentProps<typeof Surface> & {
   onSelectItem: (item: NavigationPanelItem) => void
   onToggleItem?: (item: NavigationPanelItem) => void
   onActionItem?: (item: NavigationPanelItem) => void
+  /**
+   * Called when an item is pressed (primary mouse or pen button, or touch),
+   * before its click. Return a function to release the intent if the press
+   * ends without selecting the item. Keyboard selection calls only
+   * `onSelectItem`.
+   */
+  onItemIntent?: NavigationPanelItemIntent
   footer?: React.ReactNode
   userMenu?: NavigationPanelUserMenu
 }
@@ -92,6 +103,7 @@ type NavigationPanelNavProps = {
   onSelectItem: (item: NavigationPanelItem) => void
   onToggleItem?: (item: NavigationPanelItem) => void
   onActionItem?: (item: NavigationPanelItem) => void
+  onItemIntent?: NavigationPanelItemIntent
 }
 
 type NavigationPanelFooterProps = {
@@ -105,6 +117,7 @@ export type {
   NavigationPanelCommandRowProps,
   NavigationPanelFooterProps,
   NavigationPanelItem,
+  NavigationPanelItemIntent,
   NavigationPanelNavProps,
   NavigationPanelProps,
   NavigationPanelSearchItem,
