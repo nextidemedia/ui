@@ -16,9 +16,9 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@e2e-dev/web": "^0.17.0",
+    "@e2e-dev/web": "0.17.1",
     "@types/node": "^26.6.11",
-    "e2e": "^0.25.0",
+    "e2e": "0.26.0",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "knip": "^6.49.0",
