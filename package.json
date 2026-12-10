@@ -16,12 +16,12 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@e2e-dev/web": "0.17.1",
+    "@e2e-dev/web": "0.17.2",
     "@types/node": "^26.6.11",
-    "e2e": "0.26.0",
+    "e2e": "0.26.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "knip": "^6.49.0",
+    "knip": "^6.50.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.0.2",
