@@ -21,8 +21,8 @@
     "e2e": "0.26.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "knip": "^6.50.0",
-    "prettier": "^3.10.1",
+    "knip": "^6.51.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.0.2",
     "vite-plus": "^1.8.0"
