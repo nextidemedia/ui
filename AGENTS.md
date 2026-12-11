@@ -38,7 +38,7 @@
 - Preserve safety, security, data-integrity and static/build checks; replace obsolete gates explicitly.
 - Use tools-only E2E targets for API/service boundaries; do not wrap legacy suites.
 - Keep routine replay free of model and live-provider calls, including cache misses; qualify models/providers separately.
-- Run larger validation remotely, or on a machine with spare CPU and memory if CI cannot run it; do not run several heavy suites concurrently on one shared machine.
+- Run larger validation remotely, or on a machine with spare CPU and memory if CI cannot run it; do not run several heavy suites concurrently on the agent-local machine. CI runs in parallel freely.
 - Report the revision, commands, results, execution location and useful failure evidence.
 - Qualify release candidates against all changes since the target's last successful release, including affected consumers, packaging, configuration and migrations; verify deployed artifacts, prerequisites and health.
 - Include small cleanup that simplifies the path you change; flag broader cleanup to the orchestrator instead of doing it.
