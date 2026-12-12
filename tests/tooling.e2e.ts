@@ -24,8 +24,9 @@ async function qualificationScopeFixture(directory: string) {
     "utf8"
   )
   // Execute the actual selector that runs before candidate checkout.
-  const step = workflow.split("\n      - id: changes\n")[1]
-  const command = step?.match(/^        run: \|\n((?:^ {10}.*\n|^\n)+)/m)
+  const command = workflow.match(
+    /^        run: &select_scope \|\n((?:^ {10}.*\n|^\n)+)/m
+  )
   assert(command, "Qualification scope command is missing")
   const script = command[1].replace(/^ {10}/gm, "")
   const repo = join(directory, "ui.git")
