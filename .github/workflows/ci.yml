@@ -150,30 +150,33 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: *select_scope
-      - name: Validate profile
+      - name: Validate profile and resolve scope
+        id: scope
         env:
+          PASSIVE_ONLY: ${{ steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only }}
           PROFILE: ${{ inputs.profile || 'full' }}
         run: |
+          echo "passive_only=$PASSIVE_ONLY" >> "$GITHUB_OUTPUT"
           case "$PROFILE" in full|deploy) ;; *) echo "Unknown profile: $PROFILE"; exit 1 ;; esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         with:
           persist-credentials: false
           ref: ${{ inputs.source_sha || github.sha }}
       - id: source
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         with:
           node-version-file: .node-version
           package-manager-cache: false
       - run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
       - run: npm ci
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
       - name: Install just
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         # Direct asset installation avoids the release-discovery failure on fresh runners.
         # SHA-256 from casey/just's official 1.59.0 SHA256SUMS release asset.
         run: |
@@ -190,15 +193,15 @@ jobs:
           "$install_dir/just" --version
           echo "$install_dir" >> "$GITHUB_PATH"
       - name: Quality
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' && (inputs.profile || 'full') == 'full' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' && (inputs.profile || 'full') == 'full' }}
         run: just quality
       - name: Correctness lint
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' && inputs.profile == 'deploy' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' && inputs.profile == 'deploy' }}
         run: just lint-correctness
       - run: npm run typecheck
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
       - name: Install Chromium
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         run: |
           if node -e "process.exit(require('./package.json').devDependencies?.['@e2e-dev/web'] ? 0 : 1)"; then
             npm exec -- e2e-web install chromium
@@ -206,16 +209,16 @@ jobs:
             npm exec -- playwright install chromium
           fi
       - name: Qualify packed package and browser
-        if: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' }}
+        if: ${{ steps.scope.outputs.passive_only != 'true' }}
         run: npm run qualify
       - name: Preserve native E2E evidence
-        if: ${{ always() && (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' && !(github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')) }}
+        if: ${{ always() && steps.scope.outputs.passive_only != 'true' && !(github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')) }}
         uses: nextidemedia/ui/.github/actions/upload-owned-artifact@0ef8b5a3449daf805bb41d5d77b65d6595a26139
         with:
           name: native-e2e-${{ github.sha }}
           path: output/e2e/
           if-no-files-found: ignore
-      - if: ${{ always() && (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
+      - if: ${{ always() && steps.scope.outputs.passive_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') }}
         run: echo 'Owned artifact uploads are unavailable for fork and Dependabot checks.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Qualification summary
@@ -224,7 +227,7 @@ jobs:
           PROFILE: ${{ inputs.profile || 'full' }}
           SOURCE_SHA: ${{ steps.source.outputs.sha || inputs.source_sha || github.sha }}
           CORRECTNESS: ${{ job.status }}
-          PASSIVE_ONLY: ${{ (steps.changes.outcome == 'success' && steps.changes.outputs.passive_only || needs.scope.outputs.passive_only) }}
+          PASSIVE_ONLY: ${{ steps.scope.outputs.passive_only }}
         run: |
           if [[ "$PASSIVE_ONLY" == true && "$CORRECTNESS" == success ]]; then
             printf 'Qualification %s: %s. Passed without package or browser checks because only documentation changed.\n' \
