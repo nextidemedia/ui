@@ -1,197 +1,110 @@
-# nextide-ui
+# @nextide/ui
 
-Shared Nextide shadcn/ui components with a Vite playground.
+Nextide's React library supplies shared controls, interaction hooks and composed
+layouts. The playground shows how to use them through the same public imports as
+an application.
 
-Run `npm run dev`, then open [http://127.0.0.1:5174](http://127.0.0.1:5174) to view the component catalogue.
+| Task                        | Start here                                                                                                                                                                                                                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use the package             | [Install and load styles](packages/ui/README.md#install), [compose a trigger](packages/ui/README.md#use) or [show a notification](packages/ui/README.md#notifications).                                                                |
+| Find a building block       | Browse [controls](docs/component-map.md#components), [layouts](docs/component-map.md#blocks) and [hooks](docs/component-map.md#hooks) by need. Check the [ownership rules](docs/component-map.md#upstream-workflow) before adding one. |
+| Change a shared interaction | Follow the [component guidance](docs/component-map.md#where-to-look-first), then check [accessibility](PRODUCT.md#accessibility--inclusion) and [responsive behavior](docs/responsive-support.md).                                     |
+| Style product UI            | Use the v2 [colors](DESIGN.md#colors), [type scale](DESIGN.md#typography) and [interaction states](DESIGN.md#glow). For the logo, follow the [brand guide](docs/brand_assets/NEXTIDE_BRAND_AGENT_GUIDE.md#4-logo-usage).               |
+| Contribute                  | [Run the playground](#run-the-playground), [add a component](#adding-components) and [choose checks](#checks).                                                                                                                         |
+| Publish a version           | Follow the [release procedure](#releasing).                                                                                                                                                                                            |
 
-## Development checks
+## Run the playground
 
-Install the Node version from `.node-version`, the npm version specified by the
-`packageManager` field in the root `package.json`, and `just`. Windows users also
-need PowerShell 7.5 or later and `pwsh` on PATH.
+Use the [Node version](.node-version) and [npm version](package.json)
+(`packageManager`) pinned here, plus `just`. On Windows, put PowerShell 7.5+
+(`pwsh`) on PATH. From the repository root run
 
-- `just setup` installs the frozen workspace lockfile and activates the tracked
-  commit hook. For an already prepared checkout, run `just hooks-install`.
-- `just pre-commit` checks the whole working tree: LOC limits, Prettier, full lint,
-  the supply-chain watchlist, and TypeScript for the package, playground, and E2E.
-  It uses installed tools without downloading, formatting, staging, or stashing.
-  Type checks read source directly; they do not rebuild package declarations.
-  Packed-package and browser qualification remain separate required CI checks.
-- Hook setup preserves custom `core.hooksPath` and existing Git hooks. Integrate
-  `just pre-commit` into those hooks explicitly. The relative `.githooks` path
-  applies to linked worktrees too; each worktree needs its own prepared tools.
-  Whole-tree checks include unstaged edits; use `git -c core.hooksPath=/dev/null commit`
-  for a deliberate one-off bypass, with CI still required before merge.
-- `just check` runs Prettier, Vite+ Oxlint, the supply-chain watchlist,
-  LOC budgets, strict TypeScript checks, and packed-consumer qualification.
-- `just fmt`, `just fmt-check`, `just lint`, and `just typecheck` run separately.
-- `just quality` runs full formatting, lint, and LOC checks.
-- `just correctness` runs correctness lint, the supply-chain watchlist, TypeScript,
-  packed-consumer checks, the playground build, and native TesterArmy browser
-  checks. `just qualify-deploy` runs the same checks without publishing.
-- `just qualify` runs both groups. `just check` keeps its existing scope.
-- `just test` runs native package acceptance: a packed tarball installed into an
-  isolated npm consumer, public TypeScript/runtime exports, stylesheet/font assets,
-  and known chart, scroll-state, and typography regressions. It needs npm registry access.
-  Native tooling acceptance also invokes the real lint processes against disposable
-  unsafe-operation, React Hooks, accessibility and workspace export probes.
-- `just test-integration` builds both workspaces and runs native TesterArmy E2E.
-  First run `npm exec -- e2e-web install chromium` (Linux CI adds `--with-deps`).
-  The runner owns an isolated preview port and stops the server on exit.
-  Focus with `node node_modules/e2e/dist/cli/bin.js run tests/schedule.e2e.ts --target mobile`.
-- Normal runs use exact browser actions, strict read-only cache, and zero retries.
-  Tests use the built library through playground public exports at desktop (1440px)
-  and mobile (390px) widths. The packed consumer separately proves installation
-  without workspace links. No model credentials or visible browser are needed.
+```bash
+just setup
+npm run dev
+```
 
-The [shared baseline](https://github.com/nextidemedia/meta/blob/main/docs/development-baseline.md)
-sets complexity 12, function length 100, and source/test LOC limits. All source
-files meet the 600-line limit and browser suites meet the 900-line test limit;
-Oxlint counts nonblank lines, including comments, with no size exceptions. Accessibility exceptions explain specific SVG,
-forwarded-prop, or scroll-region semantics. Vite+ runs lint and builds, and
-TypeScript checks types and generates declarations.
-The official React Hooks plugin retains three rules where native parity is incomplete.
-Prettier remains the formatter.
+Open [the catalogue](http://127.0.0.1:5174). The
+[dev server](apps/playground/vite.config.ts) resolves public imports against
+source. The production build resolves them against the built library. To try
+that build in a sibling app, run `npm run build --workspace @nextide/ui` here,
+then `npm install "@nextide/ui@file:../nextide-ui/packages/ui"` in the app,
+adjusting the path to your checkout.
 
-Correctness lint retains the configured React Hooks, accessibility, unsafe-operation,
-and accumulating-spread checks. Only explicit cosmetic rules (size/complexity,
-unused declarations, redundant syntax/types, and syntax preferences) are omitted;
-the complete rule sets still run in Quality. Type safety restrictions and the
-supply-chain watchlist remain required in both profiles.
+### Development checks
 
-Pull requests, main pushes, and the weekly **Qualification** workflow run full qualification. Manual runs select
-`full` or `deploy`; deploy deliberately skips **Quality**. Both profiles share one
-Node installation in **Correctness / Package and browser**. Full runs execute
-Quality first; its full lint also covers correctness lint and the watchlist.
-That job requires the selected checks to succeed and reports the profile, validated commit, and status. The
-package has no service deployment or database integration lane; its integration
-surface is the packed consumer and playground browser suite.
+`just setup` runs `npm ci` against the workspace lockfile and installs the
+[commit hook](scripts/install_hooks.mjs). Run `just hooks-install` alone in a
+prepared checkout. If setup finds custom hooks or a custom `core.hooksPath`, it
+stops and leaves them intact. Add `just pre-commit` to those hooks yourself.
+Each linked worktree needs its own tools because the tracked hook path is
+relative. [Workspace settings](.npmrc) require strict peer dependencies,
+approved install scripts and a seven-day release age except for `e2e` and
+`@e2e-dev/*`.
 
-## Brand
-
-The implementation guide from `nextide-saas-meta` is copied into `docs/brand_assets/NEXTIDE_BRAND_AGENT_GUIDE.md`. The large PDF and font zip stay in the meta repo for now.
-
-## Structure
-
-- `packages/ui/src/components`: primitive shadcn-compatible components.
-- `packages/ui/src/blocks`: composed, prop-driven Nextide app patterns such as `AppShell`, `NavigationPanel`, and `WorkflowStepper`.
-- `packages/ui/src/hooks`: shared interaction hooks such as `useStagedDrawer` for collapse/expand drawer motion.
-- `apps/playground`: Vite consumer app for visual checks.
-- `docs/component-map.md`: quick lookup map for shared primitives, blocks, hooks, and the upstream workflow.
-- `docs/responsive-support.md`: required responsive acceptance widths and shared component behavior.
-
-Start with [docs/component-map.md](docs/component-map.md) when deciding whether a UI element should be imported from `@nextide/ui`, polished upstream, or created as a new shared component.
-Use [docs/responsive-support.md](docs/responsive-support.md) when changing layout,
-navigation, overflow, or responsive component behavior.
+`just pre-commit` checks formatting, full lint including size limits, the
+supply-chain watchlist and TypeScript against source, including unstaged edits.
+It uses installed tools and leaves files and staging untouched. A deliberate
+one-off `git -c core.hooksPath=/dev/null commit` still requires CI before merge.
 
 ## Adding components
 
-To add components to the shared UI package, run:
-
-```bash
-npx shadcn@latest add button -c packages/ui
-```
-
-This will place the ui components in the `packages/ui/src/components` directory.
-
-## Consuming `@nextide/ui`
-
-`@nextide/ui` requires React 19 and Tailwind CSS 4. Use the
-[installation guide](packages/ui/README.md#install) for the install commands and
-commit your lockfile.
-
-Vite consumers need the Tailwind CSS Vite plugin. Import the shared stylesheet
-once in the application entry point, before app-specific styles:
-
-```ts
-// vite.config.ts
-import tailwindcss from "@tailwindcss/vite"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
-
-export default defineConfig({ plugins: [react(), tailwindcss()] })
-```
-
-```tsx
-// src/main.tsx
-import "@nextide/ui/globals.css"
-import "./app.css"
-```
-
-Import only through the package's public subpaths:
-
-```tsx
-import { AppShell } from "@nextide/ui/blocks/app-shell"
-import { NavigationPanel } from "@nextide/ui/blocks/navigation-panel"
-import { Button } from "@nextide/ui/components/button"
-import { PopoverTrigger } from "@nextide/ui/components/popover"
-import { useStagedDrawer } from "@nextide/ui/hooks/use-staged-drawer"
-```
-
-The primitives use Base UI. When a Base UI trigger must adopt an existing
-control, compose it with `render`; do not use Radix's `asChild` convention:
-
-```tsx
-function DetailsTrigger() {
-  return (
-    <PopoverTrigger render={<Button variant="outline" />}>
-      Open details
-    </PopoverTrigger>
-  )
-}
-```
-
-Do not import from `src` or `dist`, and do not copy shared components into a
-consumer. Fix reusable behavior here, publish a release, then update the
-dependency in the consumer and commit the updated lockfile. See [packages/ui/README.md](packages/ui/README.md)
-for the npm-facing quick start and [docs/component-map.md](docs/component-map.md)
-for the complete component map.
-
-For local development against a sibling checkout, use a file dependency:
-
-```bash
-npm install "@nextide/ui@file:../nextide-ui/packages/ui"
-```
+Follow the [upstream workflow](docs/component-map.md#upstream-workflow). For
+shadcn additions, [review the proposed source](DESIGN.md#do) with a dry run and
+diff before applying it to [the package](packages/ui/components.json). For
+example, preview a control with
+`npx shadcn@latest add button -c packages/ui --dry-run`. Keep Base UI
+integration in the library. Exercise the public export in the
+[playground](apps/playground) and update the [map](docs/component-map.md).
 
 ## Checks
 
-```bash
-npm run check
-npm exec -- e2e-web install chromium
-npm run qualify
-cd packages/ui
-npm pack --dry-run --access public
-```
+See the [recipes](justfile), [npm scripts](package.json) and
+[local lint and formatting choices](docs/coding-guidance.md). Run
+`npm exec -- e2e-web install chromium` once before browser checks.
 
-`npm run check` keeps its lint, typecheck, build, and targeted supply-chain scope.
-Install Chromium once, then run the explicit, headless `npm run qualify` gate for packed-package consumer resolution and
-representative Chromium interaction, accessibility, and responsive checks.
-Use `just qualify` for all checks or `just qualify-deploy` for release validation.
-Workspace manifests use compatible version ranges, and `npm ci` installs the
-versions from the root lockfile. The workspace also enforces a seven-day release
-age (except native E2E packages), strict peer dependencies, and explicitly
-approved dependency install scripts.
-The 2026-10-22 dependency refresh uses the maintainer's explicit waiver of the
-release-age hold for latest stable versions.
-The library uses `vp pack` in unbundled mode, preserving public `.js`/`.d.ts`
-subpaths, client directives, stylesheets and fonts. Native E2E remains the test runner;
-there is no starter Vitest suite.
+| Command                                                     | What it covers                                                                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `just fmt`, `just fmt-check`, `just lint`, `just typecheck` | Format, check formatting, lint or type-check separately.                                                                                                                             |
+| `npm run check`                                             | Full lint, watchlist, types and both workspace builds.                                                                                                                               |
+| `just check`                                                | Formatting, full lint, watchlist, types and `just test`.                                                                                                                             |
+| `just test`                                                 | [Install a tarball](tests/package.e2e.ts) in an isolated consumer, verify exports, assets and regressions, and run [tooling probes](tests/tooling.e2e.ts). Requires registry access. |
+| `just test-integration` or `npm run qualify`                | Build both workspaces and run package and browser tests.                                                                                                                             |
+| `just quality`                                              | Formatting except the listed documentation paths, full lint, size limits and watchlist.                                                                                              |
+| `just correctness` or `just qualify-deploy`                 | Correctness lint, watchlist, types and `npm run qualify`.                                                                                                                            |
+| `just qualify`                                              | Quality and correctness together.                                                                                                                                                    |
+
+[Browser tests](e2e.config.ts) use a temporary preview port, strict read-only
+cache and zero retries. To focus on one journey after building, run
+`node node_modules/e2e/dist/cli/bin.js run tests/schedule.e2e.ts --target mobile`.
+
+[PR Checks](.github/workflows/ci.yml) runs the full profile on pull requests,
+pushes to main and weekly. Manual runs offer full or deploy. For pull requests
+and main pushes limited to listed documentation files, the summary can report
+success without package or browser checks. The shipped README, design inputs and
+unlisted paths still trigger qualification.
 
 ## Releasing
 
-1. Update `packages/ui/package.json` and the install examples in `packages/ui/README.md`.
-2. Run `just qualify-deploy` and the package dry run above (`just qualify` includes Quality too).
-3. Merge the release commit and create a matching `v<version>` tag on that merge.
-4. Run **Publish @nextide/ui** manually with the exact tag.
+Only [Publish @nextide/ui](.github/workflows/publish.yml) publishes. Neither a
+tag nor a successful qualification publishes on its own.
 
-Publication requires successful deploy qualification. Running either
-qualification profile alone never publishes a package.
+1. For a requested release, update [the version](packages/ui/package.json) and
+   [install examples](packages/ui/README.md#install) together.
+2. Run `just qualify-deploy` at the repository root. Then run
+   `npm pack --dry-run --access public` in `packages/ui` and inspect its
+   contents.
+3. Merge the release change. On explicit request, tag that merge `v<version>`
+   and push the tag.
+4. Start **Publish @nextide/ui** manually with that existing tag. The workflow
+   verifies the version and tag commit, qualifies that exact commit with the
+   deploy profile, then rechecks the tag and package contents before publishing.
 
 ## Dead-code report
 
-Run `just deadcode-setup` once, then `just deadcode`. Reports are written to
-`.artifacts/deadcode/` and uploaded by the monthly/manual Dead-code report workflow.
-Findings are advisory candidates for review; the command never deletes code.
-Tool execution failures return a nonzero exit status. Knip can report recoverable
-plugin loading errors without failing, so read diagnostics before trusting a report.
-`@nextide/ui` public export paths are Knip entrypoints, including exports unused by the playground.
+Run `just deadcode-setup` once, then `just deadcode`. Review
+`.artifacts/deadcode/knip.txt` or the
+[monthly or manual report](.github/workflows/deadcode.yml). Findings are
+advisory. Tool failures exit nonzero, but check for recoverable plugin errors
+even on success. [Public exports](knip.json) are entry points even when the
+playground never imports them.
