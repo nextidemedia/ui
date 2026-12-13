@@ -21,6 +21,13 @@
 - Deploying to dev, or an internal service to production, needs no approval.
 - Get the operator's explicit approval right before deploying Kraken, Live or Daedalus (once live) to production. Merging their PRs needs none.
 
+## Product decisions
+
+- Before implementing or reviewing, follow task and README links to the relevant decisions. Read further when it could change the answer or reveal downstream effects. Cite rules that affect your call.
+- Give workers and reviewers the relevant original decisions and approved exceptions. Apply only exceptions supplied for the task, within their stated scope. Ask the sender about missing terms only if they could change the outcome.
+- Verify behavior in code and tests. Show any gap and follow the latest approved decision within scope. Ask the owner only about consequential choices left open.
+- Update affected guides in the same PR. In product docs, record only lasting intent confirmed by the owner directly or through a delegate. Keep one short entry explaining what code cannot tell you about the choice, reason or limits. Replace stale claims and link from affected README workflows.
+
 ## Runtime boundaries
 
 - For requests from outside callers, including webhooks, check authentication, authorization, schema and limits; see the [data entry map](https://github.com/nextidemedia/meta/blob/main/docs/architecture/data-entry-map.md).
