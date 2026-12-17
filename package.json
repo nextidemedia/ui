@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@e2e-dev/web": "0.17.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "e2e": "0.26.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
