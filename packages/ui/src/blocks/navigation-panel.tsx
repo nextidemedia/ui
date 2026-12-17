@@ -18,6 +18,7 @@ import { NavigationPanelNav } from "./navigation-panel-nav.js"
 import type {
   NavigationPanelFooterProps,
   NavigationPanelItem,
+  NavigationPanelItemIntent,
   NavigationPanelProps,
   NavigationPanelSection,
   NavigationPanelSelectionStyle,
@@ -136,6 +137,7 @@ function NavigationPanel({
   onSelectItem,
   onToggleItem,
   onActionItem,
+  onItemIntent,
   footer,
   userMenu,
   className,
@@ -195,6 +197,7 @@ function NavigationPanel({
           onSelectItem={onSelectItem}
           onToggleItem={onToggleItem}
           onActionItem={onActionItem}
+          onItemIntent={onItemIntent}
         />
         <NavigationPanelFooter
           collapsed={collapsed}
@@ -211,6 +214,7 @@ export {
   defaultNavigationPanelSections,
   NavigationPanel,
   type NavigationPanelItem,
+  type NavigationPanelItemIntent,
   type NavigationPanelSection,
   type NavigationPanelSelectionStyle,
   type NavigationPanelStatusTone,

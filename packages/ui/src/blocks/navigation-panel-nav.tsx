@@ -4,6 +4,7 @@ import { cn } from "@nextide/ui/lib/utils"
 
 import { NavigationSection } from "./navigation-panel-items.js"
 import { useNavigationMotion } from "./navigation-panel-motion.js"
+import { useNavigationItemPress } from "./navigation-panel-press.js"
 import type { NavigationPanelNavProps } from "./navigation-panel-types.js"
 function NavigationPanelNav({
   sections,
@@ -16,7 +17,9 @@ function NavigationPanelNav({
   onSelectItem,
   onToggleItem,
   onActionItem,
+  onItemIntent,
 }: NavigationPanelNavProps) {
+  const itemPress = useNavigationItemPress(onItemIntent)
   const motion = useNavigationMotion({
     sections,
     activeItemId,
@@ -68,6 +71,7 @@ function NavigationPanelNav({
     setItemRef,
     measureOutline,
     compact,
+    itemPress,
   }
 
   return (

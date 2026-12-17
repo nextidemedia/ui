@@ -12,15 +12,21 @@
 
 - Branch from `main` and target it; do not build on unmerged branches.
 - Never push directly to `main` unless the user explicitly asks.
-- Push release tags, run production deploys and publish packages only when the user asks.
+- Push release tags and publish packages only when the user asks.
 - Update branches only to resolve conflicts; do not rebase or repeat reviews just because `main` moved.
 - Use Conventional Commits.
 - Do not merge with failing or missing required checks.
 - Edit application secrets through Nextide's Infisical-backed secret service using the [secrets policy](https://github.com/nextidemedia/meta/blob/main/docs/development-baseline.md#application-secrets).
-- Use the `grafana` MCP, datasource `loki`, for read-only production logs bounded by service and UTC window.
-- Deploying to dev needs no approval.
-- A merge the caller explicitly allowed counts as approval to deploy an internal production service.
-- Obtain explicit caller approval before deploying a user-facing production service (Kraken, Live, Daedalus once live).
+- Use `nextide-logs` with datasource `loki` for read-only production logs. Bound queries by service and UTC window.
+- Deploying to dev, or an internal service to production, needs no approval.
+- Get the operator's explicit approval right before deploying Kraken, Live or Daedalus (once live) to production. Merging their PRs needs none.
+
+## Product decisions
+
+- Before implementing or reviewing, follow task and README links to the relevant decisions. Read further when it could change the answer or reveal downstream effects. Cite rules that affect your call.
+- Give workers and reviewers the relevant original decisions and approved exceptions. Apply only exceptions supplied for the task, within their stated scope. Ask the sender about missing terms only if they could change the outcome.
+- Verify behavior in code and tests. Show any gap and follow the latest approved decision within scope. Ask the owner only about consequential choices left open.
+- Update affected guides in the same PR. In product docs, record only lasting intent confirmed by the owner directly or through a delegate. Keep one short entry explaining what code cannot tell you about the choice, reason or limits. Replace stale claims and link from affected README workflows.
 
 ## Runtime boundaries
 
@@ -39,7 +45,7 @@
 - Preserve safety, security, data-integrity and static/build checks; replace obsolete gates explicitly.
 - Use tools-only E2E targets for API/service boundaries; do not wrap legacy suites.
 - Keep routine replay free of model and live-provider calls, including cache misses; qualify models/providers separately.
-- Run larger validation remotely, or on a machine with spare CPU and memory if CI cannot run it; do not run several heavy suites concurrently on one shared machine.
+- Run larger validation remotely, or on a machine with spare CPU and memory if CI cannot run it; do not run several heavy suites concurrently on the agent-local machine. CI runs in parallel freely.
 - Report the revision, commands, results, execution location and useful failure evidence.
 - Qualify release candidates against all changes since the target's last successful release, including affected consumers, packaging, configuration and migrations; verify deployed artifacts, prerequisites and health.
 - Include small cleanup that simplifies the path you change; flag broader cleanup to the orchestrator instead of doing it.
