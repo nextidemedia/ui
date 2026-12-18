@@ -23,10 +23,12 @@
 
 ## Product decisions
 
+- Open the root README with one or two sentences on who uses this and what it helps them do.
 - Before implementing or reviewing, follow task and README links to the relevant decisions. Read further when it could change the answer or reveal downstream effects. Cite rules that affect your call.
 - Give workers and reviewers the relevant original decisions and approved exceptions. Apply only exceptions supplied for the task, within their stated scope. Ask the sender about missing terms only if they could change the outcome.
-- Verify behavior in code and tests. Show any gap and follow the latest approved decision within scope. Ask the owner only about consequential choices left open.
-- Update affected guides in the same PR. In product docs, record only lasting intent confirmed by the owner directly or through a delegate. Keep one short entry explaining what code cannot tell you about the choice, reason or limits. Replace stale claims and link from affected README workflows.
+- Verify behavior in code and tests. Show gaps and follow the latest approved decision within scope. Ask the human owner about consequential open choices. Reopen a decision only if it missed a material consequence or a key assumption no longer holds.
+- Write for an executive who sees only the question. Start with who does what today and what's changing. Use one plain example. Ask for one decision without assuming the answer. Recommend a choice and explain its main consequence. Keep supporting detail separate.
+- Update affected guides in the same PR. Record lasting product decisions only when the human owner explicitly made them. A chief may record the answer. Label it “Owner decision” in product docs. Briefly explain what code cannot show, including only trade-offs the owner explicitly accepted. Replace stale guidance and link from affected README workflows.
 
 ## Runtime boundaries
 
