@@ -1,8 +1,6 @@
 # @nextide/ui
 
-Nextide's React library supplies shared controls, interaction hooks and composed
-layouts. The playground shows how to use them through the same public imports as
-an application.
+Developers use this React library to build Nextide applications with shared controls, interaction hooks and layouts. The playground shows how to use them through the same public imports as an application.
 
 | Task                        | Start here                                                                                                                                                                                                                             |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
