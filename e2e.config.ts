@@ -17,6 +17,7 @@ const app = {
         "dist/vite/node/cli.js"
       ),
       "preview",
+      "--bypass-lock",
       "--host",
       "127.0.0.1",
       "--port",
