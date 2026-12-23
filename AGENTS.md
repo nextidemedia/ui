@@ -10,6 +10,7 @@
 <!-- BEGIN NEXTIDE-META:GOVERNANCE -->
 ## Delivery
 
+- Follow the [repository layout](https://github.com/nextidemedia/meta/blob/main/docs/development-baseline.md#repository-layout) and [deployment naming](https://github.com/nextidemedia/meta/blob/main/docs/architecture/deploy-layout.md#standard) for new or reworked services.
 - Branch from `main` and target it; do not build on unmerged branches.
 - Never push directly to `main` unless the user explicitly asks.
 - Push release tags and publish packages only when the user asks.
