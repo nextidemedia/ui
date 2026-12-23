@@ -518,7 +518,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .nextide-navigation-selection-wave {
-    animation: nextide-navigation-selection-wave 20s linear infinite;
+    /* Each step shifts a pixel by at most about one color level, so motion looks
+       continuous without repainting every frame. A transform would put the wave
+       on its own layer and cost the labels above it subpixel antialiasing. */
+    animation: nextide-navigation-selection-wave 20s steps(120) infinite;
   }
 
   [data-slot="status-badge-dot"][data-pulse="true"] {
