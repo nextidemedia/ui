@@ -113,15 +113,19 @@ const MoneyInput = React.forwardRef<
     const mirror = mirrorRef.current
     const input = mirror?.previousElementSibling
     if (!mirror || !(input instanceof HTMLInputElement)) return
-    const fit = () => {
-      input.style.width = String(mirror.getBoundingClientRect().width) + "px"
-    }
+    const { width } = mirror.getBoundingClientRect()
     // Width follows opening and closing; while typing it keeps up instantly.
-    input.style.transitionDuration = wasEditing.current === editing ? "0s" : ""
+    const transitionDuration = wasEditing.current === editing ? "0s" : ""
     wasEditing.current = editing
-    fit()
+    // Written once every field has measured, so they share one layout.
+    queueMicrotask(() => {
+      input.style.transitionDuration = transitionDuration
+      input.style.width = String(width) + "px"
+    })
     // Font loading changes the measured width after the first paint.
-    const observer = new ResizeObserver(fit)
+    const observer = new ResizeObserver(([entry]) => {
+      input.style.width = String(entry.contentRect.width) + "px"
+    })
     observer.observe(mirror)
     return () => observer.disconnect()
   }, [editing, mirrorText])
