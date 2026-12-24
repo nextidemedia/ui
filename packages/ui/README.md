@@ -7,10 +7,10 @@ shadcn/ui and Base UI.
 
 Your app must provide React 19, React DOM 19 and Tailwind CSS 4. In a Vite React
 app, install a published release and Tailwind's Vite plugin. The example uses
-version 2.8.0. Keep compatible version ranges and commit your lockfile.
+version 2.9.0. Keep compatible version ranges and commit your lockfile.
 
 ```bash
-npm install @nextide/ui@2.8.0
+npm install @nextide/ui@2.9.0
 npm install --save-dev tailwindcss@4.3.3 @tailwindcss/vite@4.3.3
 ```
 
