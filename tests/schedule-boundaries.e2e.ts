@@ -1,6 +1,50 @@
 import { test } from "@e2e-dev/web"
 import { expect } from "e2e"
 
+type Browser = Parameters<Parameters<typeof test>[2]>[0]["browser"]
+
+const campaignLabelOverlaps = (browser: Browser) =>
+  browser.evaluate(() => {
+    const visibleText = (selector: string) =>
+      [...document.querySelectorAll(selector)]
+        .filter(
+          (node) =>
+            !node.childElementCount &&
+            node.textContent &&
+            getComputedStyle(node).visibility === "visible"
+        )
+        .map((node) => {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return { text: node.textContent, box: range.getBoundingClientRect() }
+        })
+    const labels = visibleText(
+      '[data-slot^="campaign-"][data-slot$="-marker"] *'
+    )
+    const header = visibleText('[data-slot="campaign-schedule-top-legend"] *')
+    if (labels.length !== 2 || !header.length) return ["missing header text"]
+    const timeline = document.querySelector(
+      '[aria-label="Campaign schedule timeline"]'
+    )!
+    if (
+      timeline
+        .getAnimations({ subtree: true })
+        .some((animation) => animation.playState === "running")
+    )
+      return ["timeline still moving"]
+    return labels.flatMap((label, index) =>
+      [...labels.slice(index + 1), ...header]
+        .filter(
+          ({ box }) =>
+            label.box.left < box.right &&
+            label.box.right > box.left &&
+            label.box.top < box.bottom &&
+            label.box.bottom > box.top
+        )
+        .map(({ text }) => `${label.text} covers ${text}`)
+    )
+  })
+
 test(
   "overlapping creatives remain individually selectable and editable",
   { platforms: ["web"] },
@@ -49,25 +93,10 @@ test(
     await expect(timeline).toHaveAttribute("data-zoom", "week")
     await expect(booking).toHaveAttribute("data-end-index", "19")
     await screen.getByRole("button", "Show one day").tap()
+    await expect.poll(() => campaignLabelOverlaps(browser)).toEqual([])
     await screen.getByRole("button", "Zoom out").tap()
-    await expect
-      .poll(() =>
-        browser.evaluate(() => {
-          const start = document
-            .querySelector('[data-slot="campaign-start-marker"] span')!
-            .getBoundingClientRect()
-          const end = document
-            .querySelector('[data-slot="campaign-end-marker"] span')!
-            .getBoundingClientRect()
-          return (
-            start.left < end.right &&
-            start.right > end.left &&
-            start.top < end.bottom &&
-            start.bottom > end.top
-          )
-        })
-      )
-      .toBe(false)
+    await expect(timeline).toHaveAttribute("data-zoom", "month")
+    await expect.poll(() => campaignLabelOverlaps(browser)).toEqual([])
     await expect(booking).toHaveAttribute("data-start-index", "4")
     await expect(booking).toHaveAttribute("data-end-index", "4")
   }

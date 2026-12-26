@@ -273,6 +273,13 @@ function ScheduleTimeline({
               gridTemplateColumns: `${creatorColumnWidth}px minmax(0, 1fr)`,
             }}
           >
+            {(campaignStartIndex !== undefined ||
+              campaignEndIndex !== undefined) && (
+              <>
+                <div className="sticky left-0 z-30 h-7 border-r border-b border-nextide-line bg-nextide-panel" />
+                <div className="border-b border-nextide-line bg-background/35" />
+              </>
+            )}
             <ScheduleTimelineHeader
               rowLabel={rowLabel}
               zoom={zoom}
