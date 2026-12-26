@@ -311,7 +311,7 @@ function ScheduleCampaignMarkers({
 }) {
   return (
     <div
-      className="pointer-events-none absolute inset-y-0 right-0 z-10"
+      className="pointer-events-none absolute inset-y-0 right-0"
       style={{ left: creatorColumnWidth }}
     >
       <div
