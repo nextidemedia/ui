@@ -446,7 +446,8 @@ no effect. Remount with a `key` to reopen at another scale.
 Month zoom extends the consecutive daily view with an equal number of trailing
 dates, keeping the board full width while bookings become narrower. Added dates
 are display-only: booking indices and editable bounds remain within the supplied
-days. Close campaign markers use separate label lines within the header.
+days. Campaign marker labels sit in their own row above the header, on separate
+lines when the boundaries are close. Boards without markers omit the row.
 
 Inside the schedule board, wheel interaction steps between day, week, and month
 zoom only while another level is available, then hands scrolling back to the
