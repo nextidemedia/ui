@@ -97,16 +97,25 @@ function onlyDigits(text: string) {
   return text.replace(/\D/g, "")
 }
 
+const currencyMark = String.raw`(?:\p{Sc}|[A-Z]{3})`
+
+// One complete amount: plain or evenly grouped digits, a decimal mark, and one or
+// two final digits, with an optional currency on either side.
+const pastedAmount = new RegExp(
+  String.raw`^(?:${currencyMark}\s*)?(\d*|[1-9]\d{0,2}([.,'’\s])\d{3}(?:\2\d{3})*)([.,])(\d{1,2})(?:\s*${currencyMark})?$`,
+  "u"
+)
+
 /**
  * Rewrites an amount whose decimal mark is the other of "." and "," than the
- * locale's, e.g. "12,50" in US format. One such mark before one or two final
- * digits can only be a decimal; "1,234" stays grouping. Returns null otherwise.
+ * locale's, e.g. "12,50" in US format. Returns null for anything else, including
+ * "1,234", which stays grouping.
  */
 function localizePastedDecimal(text: string, decimal: string) {
-  const [, whole = "", mark = "", fraction = ""] =
-    /^(.*\d)([.,])(\d{1,2})[^\d.,]*$/.exec(text.trim()) ?? []
-  if (!mark || mark === decimal || whole.includes(mark)) return null
-  return onlyDigits(whole) + decimal + fraction
+  const [, whole = "", group, mark, fraction = ""] =
+    pastedAmount.exec(text.trim()) ?? []
+  if (!mark || mark === decimal || mark === group) return null
+  return (onlyDigits(whole) || "0") + decimal + fraction
 }
 
 function countDigits(text: string) {

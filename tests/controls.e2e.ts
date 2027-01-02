@@ -199,10 +199,16 @@ test(
       return fields
     }
 
-    const fee = await confirmPaste(0, "fee", "12,50")
-    await expect(fee).toHaveValue("12")
-    await confirmPaste(0, "fee", "1,234")
-    await expect(fee).toHaveValue("1,234")
+    for (const [text, whole] of [
+      ["12,50", "12"],
+      ["1,234", "1,234"],
+      // Anything but one complete amount is read as if it were typed.
+      ["12.34 USD 5,67", "12"],
+      ["1.2,50", "1"],
+    ]) {
+      const fee = await confirmPaste(0, "fee", text)
+      await expect(fee).toHaveValue(whole)
+    }
 
     // Both budgets start with cents that the paste has to replace.
     for (const [text, whole, cents] of [
@@ -219,6 +225,7 @@ test(
       ["1.234,25", "1.234", "25"],
       // Three digits after the dot stay grouping, and the cents stay as they were.
       ["5.678", "5.678", "25"],
+      [".50", "0", "50"],
     ]) {
       const euros = await confirmPaste(2, "budget in euros", text)
       await expect(euros.first()).toHaveValue(whole)
