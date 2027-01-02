@@ -236,7 +236,7 @@ export function useLineItemTotals(
   )
   const totalPoints = React.useMemo(
     () =>
-      totalLineConfig
+      totalLineConfig && activeSeries.length > 0
         ? days.map((day) => ({
             dayId: day.id,
             value: activeSeries.reduce(
