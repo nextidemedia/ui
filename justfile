@@ -63,7 +63,8 @@ qualify: quality correctness
 qualify-deploy: correctness
 
 # Advisory report; findings do not fail the command.
-deadcode-setup: setup
+deadcode-setup:
+    npm ci
 
 deadcode:
     node scripts/deadcode.mjs
