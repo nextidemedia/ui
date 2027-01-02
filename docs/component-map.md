@@ -370,6 +370,11 @@ axis label, hover target, scale value, or displayed total bucket. The total line
 uses previous context only when every active series supplies it. Omit
 unavailable context. Future observations are never inferred.
 
+A controlled `activeSeriesIds` is shown as supplied, ignoring unavailable or
+disabled IDs. If none remain, no line or total is drawn and the series controls
+stay usable. Omit the prop to start from `defaultActiveSeriesIds` or every
+available series.
+
 ### Creator calendars
 
 `CreatorFlowChart` accepts caller-owned `title`, `description` (pass `null` to

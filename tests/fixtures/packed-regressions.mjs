@@ -144,6 +144,43 @@ for (const values of [
 
 const { createElement } = await import("react")
 const { renderToStaticMarkup } = await import("react-dom/server")
+const { LineItemGraph } = await import("@nextide/ui/components/line-item-graph")
+const totalColor = "rgb(1 2 3)"
+for (const [activeSeriesIds, activeLabels] of [
+  [[], []],
+  [["missing", "disabled"], []],
+  [["b", "missing", "disabled"], ["B"]],
+]) {
+  const markup = renderToStaticMarkup(
+    createElement(LineItemGraph, {
+      days: contextDays,
+      series: [
+        ...contextSeries,
+        { ...contextSeries[0], id: "disabled", label: "C", disabled: true },
+      ],
+      totalLine: { color: totalColor },
+      activeSeriesIds,
+    })
+  )
+  assert.deepEqual(
+    [...markup.matchAll(/aria-pressed="true"[^>]*>([^<]+)/g)].map(
+      ([, label]) => label
+    ),
+    activeLabels,
+    "Controlled selections must not activate other series"
+  )
+  assert.equal(
+    markup.match(/role="img"/g)?.length ?? 0,
+    activeLabels.length * contextDays.length,
+    "Only selected series may expose observations"
+  )
+  assert.equal(
+    markup.includes(totalColor),
+    activeLabels.length > 0,
+    "A total needs an active series"
+  )
+}
+
 const { ScrollArea } = await import("@nextide/ui/components/scroll-area")
 const scrollMarkup = renderToStaticMarkup(
   createElement(

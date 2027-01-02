@@ -34,7 +34,9 @@ export function useLineItemSelection(
       availableIdSet.has(id)
     )
 
-    return retained.length > 0 ? retained : fallbackActiveIds
+    return activeSeriesIds !== undefined || retained.length > 0
+      ? retained
+      : fallbackActiveIds
   }, [
     activeSeriesIds,
     availableIdSet,
