@@ -24,8 +24,9 @@ npm run dev
 
 Open [the catalogue](http://127.0.0.1:5174). The
 [dev server](apps/playground/vite.config.ts) resolves public imports against
-source. The production build resolves them against the built library. To try
-that build in a sibling app, run `npm run build --workspace @nextide/ui` here,
+source without a library build. The production build resolves them against the
+built library. To try that build in a sibling app, run
+`npm run build --workspace @nextide/ui` here,
 then `npm install "@nextide/ui@file:../nextide-ui/packages/ui"` in the app,
 adjusting the path to your checkout.
 
@@ -100,7 +101,8 @@ tag nor a successful qualification publishes on its own.
 
 ## Dead-code report
 
-Run `just deadcode-setup` once, then `just deadcode`. Review
+Run `just deadcode-setup` to install dependencies without changing Git hooks.
+Then run `just deadcode` and review
 `.artifacts/deadcode/knip.txt` or the
 [monthly or manual report](.github/workflows/deadcode.yml). Findings are
 advisory. Tool failures exit nonzero, but check for recoverable plugin errors
