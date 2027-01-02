@@ -179,6 +179,55 @@ test(
 )
 
 test(
+  "pasted money keeps its decimals and leaves grouping to the locale",
+  { platforms: ["web"] },
+  async ({ app, screen, browser }) => {
+    await app.open("/?view=report")
+    await screen.getByRole("button", /Primitives/).tap()
+    const source = screen.getByRole("textbox", "Report name")
+    const pickers = browser.locator('[data-slot="money-picker"]')
+    const confirmPaste = async (index: number, name: string, text: string) => {
+      await source.fill(text)
+      await source.press("ControlOrMeta+a")
+      await source.press("ControlOrMeta+c")
+      const picker = pickers.nth(index)
+      const fields = picker.getByRole("textbox")
+      await picker.getByRole("button", "Edit " + name).tap()
+      await fields.first().press("ControlOrMeta+a")
+      await fields.first().press("ControlOrMeta+v")
+      await browser.locator(":focus").press("Enter")
+      return fields
+    }
+
+    const fee = await confirmPaste(0, "fee", "12,50")
+    await expect(fee).toHaveValue("12")
+    await confirmPaste(0, "fee", "1,234")
+    await expect(fee).toHaveValue("1,234")
+
+    // Both budgets start with cents that the paste has to replace.
+    for (const [text, whole, cents] of [
+      ["12,75", "12", "75"],
+      ["1.234,56", "1,234", "56"],
+      ["1,234.25", "1,234", "25"],
+    ]) {
+      const budget = await confirmPaste(1, "budget", text)
+      await expect(budget.first()).toHaveValue(whole)
+      await expect(budget.last()).toHaveValue(cents)
+    }
+    for (const [text, whole, cents] of [
+      ["1234.56", "1.234", "56"],
+      ["1.234,25", "1.234", "25"],
+      // Three digits after the dot stay grouping, and the cents stay as they were.
+      ["5.678", "5.678", "25"],
+    ]) {
+      const euros = await confirmPaste(2, "budget in euros", text)
+      await expect(euros.first()).toHaveValue(whole)
+      await expect(euros.last()).toHaveValue(cents)
+    }
+  }
+)
+
+test(
   "looped carousel wraps both ways and reordering preserves an edited draft",
   { platforms: ["web"] },
   async ({ app, screen, browser }) => {

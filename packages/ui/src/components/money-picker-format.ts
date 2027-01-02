@@ -97,6 +97,18 @@ function onlyDigits(text: string) {
   return text.replace(/\D/g, "")
 }
 
+/**
+ * Rewrites an amount whose decimal mark is the other of "." and "," than the
+ * locale's, e.g. "12,50" in US format. One such mark before one or two final
+ * digits can only be a decimal; "1,234" stays grouping. Returns null otherwise.
+ */
+function localizePastedDecimal(text: string, decimal: string) {
+  const [, whole = "", mark = "", fraction = ""] =
+    /^(.*\d)([.,])(\d{1,2})[^\d.,]*$/.exec(text.trim()) ?? []
+  if (!mark || mark === decimal || whole.includes(mark)) return null
+  return onlyDigits(whole) + decimal + fraction
+}
+
 function countDigits(text: string) {
   return onlyDigits(text).length
 }
@@ -111,6 +123,7 @@ export {
   countDigits,
   draftToAmount,
   groupDigits,
+  localizePastedDecimal,
   maxWholeDigits,
   onlyDigits,
   roundAmount,

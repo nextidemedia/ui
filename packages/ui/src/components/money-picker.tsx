@@ -9,6 +9,7 @@ import {
   countDigits,
   draftToAmount,
   groupDigits,
+  localizePastedDecimal,
   maxWholeDigits,
   onlyDigits,
   roundAmount,
@@ -310,6 +311,21 @@ function useMoneyDraftEditing({
     setDraft(next)
   }
 
+  const pasteWhole = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    const replacesAll =
+      input.selectionStart === 0 && input.selectionEnd === input.value.length
+    if (input.readOnly || !replacesAll) return
+    const text = localizePastedDecimal(
+      event.clipboardData.getData("text"),
+      format.decimal
+    )
+    if (text === null) return
+    event.preventDefault()
+    input.value = text
+    updateWhole(input)
+  }
+
   const updateCents = (rawValue: string) => {
     const digits = onlyDigits(rawValue)
     // A full field takes the newest digit, so typing over "50" starts again.
@@ -323,7 +339,7 @@ function useMoneyDraftEditing({
     input.setSelectionRange(input.value.length, input.value.length)
   }
 
-  return { updateWhole, updateCents, leaveCents }
+  return { updateWhole, pasteWhole, updateCents, leaveCents }
 }
 
 type MoneyPickerState = ReturnType<typeof useMoneyPickerState>
@@ -407,6 +423,7 @@ function MoneyFields({
           value={text.whole}
           placeholder={text.wholePlaceholder}
           onChange={(event) => state.updateWhole(event.currentTarget)}
+          onPaste={state.pasteWhole}
         />
         {!format.symbolFirst && !text.cents && symbol}
       </MoneySegment>
