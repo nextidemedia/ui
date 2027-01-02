@@ -210,10 +210,12 @@ amount. `value` is a number in major units (`null` when unset) and `onConfirm`
 receives the confirmed amount only when it changes. Whole units are the default.
 `cents` adds a separate cents field that the decimal separator jumps to.
 `currency` (ISO 4217, default USD) and `locale` (default en-US) choose the
-symbol, its position, and the separators. `suggestion` shows muted and italic
-while no amount is set and as the placeholder while editing. Enter or the check
-on an empty field takes it as the amount, while clicking away leaves the amount
-unset. `size="compact"` fits 24px rows. Give each picker a `label` such as
+symbol, its position, and the separators. Pasting a plain number over the
+whole amount also accepts the other decimal mark when one or two digits follow
+it, so `12,50` is 12.50 in US format while `1,234` stays 1,234. `suggestion`
+shows muted and italic while no amount is set and as the placeholder while
+editing. Enter or the check on an empty field takes it as the amount, while
+clicking away leaves the amount unset. `size="compact"` fits 24px rows. Give each picker a `label` such as
 "Campaign fee" so its toggle reads "Edit campaign fee".
 
 `EditToggle` is the pencil-to-check button both pickers share. Use it for other

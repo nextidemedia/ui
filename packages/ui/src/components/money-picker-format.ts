@@ -97,6 +97,22 @@ function onlyDigits(text: string) {
   return text.replace(/\D/g, "")
 }
 
+// One complete number: plain or evenly grouped digits, then one or two decimals.
+const pastedAmount =
+  /^(\d*|[1-9]\d{0,2}([.,])\d{3}(?:\2\d{3})*)([.,])(\d{1,2})$/
+
+/**
+ * Rewrites an amount whose decimal mark is the other of "." and "," than the
+ * locale's, e.g. "12,50" in US format. Returns null for anything else, including
+ * "1,234", which stays grouping.
+ */
+function localizePastedDecimal(text: string, decimal: string) {
+  const [, whole = "", group, mark, fraction = ""] =
+    pastedAmount.exec(text.trim()) ?? []
+  if (!mark || mark === decimal || mark === group) return null
+  return (onlyDigits(whole) || "0") + decimal + fraction
+}
+
 function countDigits(text: string) {
   return onlyDigits(text).length
 }
@@ -111,6 +127,7 @@ export {
   countDigits,
   draftToAmount,
   groupDigits,
+  localizePastedDecimal,
   maxWholeDigits,
   onlyDigits,
   roundAmount,
